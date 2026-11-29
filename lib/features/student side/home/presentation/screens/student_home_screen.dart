@@ -14,6 +14,7 @@ import '../widgets/search_shortcut.dart';
 import '../widgets/student_course_card.dart';
 import '../widgets/student_session_card.dart';
 import '../widgets/subjects_row.dart';
+import 'package:qatar_teachers/features/student%20side/profile/presentation/providers/student_profile_providers.dart';
 
 abstract final class _Gap {
   static const double xs = 12;
@@ -27,15 +28,11 @@ abstract final class _Gap {
 class StudentHomeScreen extends ConsumerWidget {
   const StudentHomeScreen({
     super.key,
-    required this.userName,
     required this.onSearchTap,
     required this.onViewAllSessions,
     required this.onViewAllCourses,
     required this.onCourseTap,
   });
-
-  /// Comes from the profile; the parent (tab shell) passes it in.
-  final String userName;
 
   /// Switch to the Explore tab.
   final VoidCallback onSearchTap;
@@ -50,10 +47,12 @@ class StudentHomeScreen extends ConsumerWidget {
   final ValueChanged<StudentCourseEntity> onCourseTap;
 
   Future<void> _refresh(WidgetRef ref) async {
+    ref.invalidate(studentProfileProvider);
     ref.invalidate(subjectsProvider);
     ref.invalidate(latestCoursesProvider);
     ref.invalidate(upcomingSessionsProvider);
     await Future.wait([
+      ref.read(studentProfileProvider.future).then((_) {}, onError: (_) {}),
       ref.read(subjectsProvider.future).then((_) {}, onError: (_) {}),
       ref.read(latestCoursesProvider.future).then((_) {}, onError: (_) {}),
       ref.read(upcomingSessionsProvider.future).then((_) {}, onError: (_) {}),
@@ -62,6 +61,7 @@ class StudentHomeScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final name = ref.watch(studentProfileProvider).value?.fullName ?? '';
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.dark,
       child: Scaffold(
@@ -87,7 +87,7 @@ class StudentHomeScreen extends ConsumerWidget {
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
                             GreetingHeader(
-                              name: userName,
+                              name: name,
                               onNotificationsTap: () => Navigator.pushNamed(
                                 context,
                                 AppRoutes.studentNotifications,

@@ -127,4 +127,12 @@ class ApiConstants {
 
   static const String studentCoursesSearch = '/api/Student/courses/search';
 
+  /// GET (student): student profile
+  static const String studentProfile = '/api/Auth/profile';
+
+  /// PUT (student): update student profile
+  static const String updateStudentProfile = '/api/Auth/profile';
+
+  static const String studentLogout = '/api/Auth/logout';
+
 }
