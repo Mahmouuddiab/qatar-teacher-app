@@ -54,7 +54,6 @@ class _StudentNavigationScreenState extends State<StudentNavigationScreen> {
 
     _tabs = [
       StudentHomeScreen(
-        userName: widget.userName,
         onSearchTap: () => _goTo(_exploreIndex),
         onViewAllSessions: () => _goTo(_bookingsIndex),
         onViewAllCourses: () => _goTo(_exploreIndex),
