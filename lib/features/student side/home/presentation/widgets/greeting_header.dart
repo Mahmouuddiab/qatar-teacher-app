@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:qatar_teachers/core/utils/app_colors.dart';
+import 'package:qatar_teachers/features/chat/presentation/widgets/student_chat_button.dart';
 import '../../../notifications/presentation/widgets/student_notification_bell.dart';
 
 class GreetingHeader extends StatelessWidget {
@@ -7,10 +8,12 @@ class GreetingHeader extends StatelessWidget {
     super.key,
     required this.name,
     required this.onNotificationsTap,
+    required this.onChatTap,
   });
 
   final String name;
   final Future<void> Function() onNotificationsTap;
+  final VoidCallback onChatTap;
 
   @override
   Widget build(BuildContext context) {
@@ -38,7 +41,15 @@ class GreetingHeader extends StatelessWidget {
             ],
           ),
         ),
-        const SizedBox(width: 12),
+
+        const SizedBox(width: 8),
+
+        // Chat button
+        StudentChatButton(onTap: onChatTap),
+
+        const SizedBox(width: 8),
+
+        // Notifications button
         StudentNotificationBell(onTap: onNotificationsTap),
       ],
     );

@@ -8,11 +8,13 @@ class CourseTeacherSection extends StatelessWidget {
     required this.name,
     required this.subject,
     required this.onTap,
+    required this.onChat,
   });
 
   final String name;
   final String subject;
   final VoidCallback onTap;
+  final VoidCallback onChat;
 
   @override
   Widget build(BuildContext context) {
@@ -85,6 +87,26 @@ class CourseTeacherSection extends StatelessWidget {
                     color: AppColors.textSecondary,
                   ),
                 ],
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(height: 10),
+        SizedBox(
+          width: double.infinity,
+          height: 48,
+          child: OutlinedButton.icon(
+            onPressed: onChat,
+            icon: const Icon(Icons.chat_bubble_outline_rounded, size: 20),
+            label: const Text(
+              'Chat with teacher',
+              style: TextStyle(fontWeight: FontWeight.w800),
+            ),
+            style: OutlinedButton.styleFrom(
+              foregroundColor: AppColors.primary,
+              side: const BorderSide(color: AppColors.primary),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(14),
               ),
             ),
           ),
