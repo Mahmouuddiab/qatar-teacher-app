@@ -11,4 +11,7 @@ class AppRoutes {
   static const String teacherNotifications = '/TeacherNotificationsScreen';
   static const String studentNotifications = '/StudentNotificationsScreen';
   static const String studentBookingDetails = '/StudentBookingDetailsScreen';
+  static const String teacherChatScreen = '/TeacherChatScreen';
+  static const String studentChats = '/StudentChatsScreen';
+  static const String teacherConversations = '/TeacherConversationsScreen';
 }

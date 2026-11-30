@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:qatar_teachers/core/utils/app_colors.dart';
+import 'package:qatar_teachers/features/chat/presentation/screens/teacher_chat_screen.dart'; // adjust to your real path
 import '../../../../../core/utils/course_formatters.dart';
 import '../../../booking/presentation/widgets/book_course_sheet.dart';
 import '../../../home/domain/entities/student_course_entity.dart';
@@ -28,6 +29,18 @@ class StudentCourseDetailsScreen extends ConsumerWidget {
           teacherId: c.teacherId,
           fallbackName: c.teacherName,
           fallbackSubject: c.subject,
+        ),
+      ),
+    );
+  }
+
+  void _openChat(BuildContext context, StudentCourseEntity c) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => TeacherChatScreen(
+          teacherId: c.teacherId,
+          teacherName: c.teacherName,
         ),
       ),
     );
@@ -100,6 +113,7 @@ class StudentCourseDetailsScreen extends ConsumerWidget {
               name: c.teacherName,
               subject: c.subject,
               onTap: () => _openTeacher(context, c),
+              onChat: () => _openChat(context, c),
             ),
           ],
         ),

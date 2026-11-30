@@ -135,4 +135,10 @@ class ApiConstants {
 
   static const String studentLogout = '/api/Auth/logout';
 
+  static const String chatSend = '/api/chat/send';
+
+  static const String chatMessages = '/api/chat/messages';
+
+  static const String chatConversations = '/api/chat/conversations';
+
 }

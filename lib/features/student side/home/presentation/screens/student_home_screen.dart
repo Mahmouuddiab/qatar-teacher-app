@@ -92,6 +92,10 @@ class StudentHomeScreen extends ConsumerWidget {
                                 context,
                                 AppRoutes.studentNotifications,
                               ),
+                              onChatTap: () => Navigator.pushNamed(
+                                context,
+                                AppRoutes.teacherConversations,
+                              ),
                             ),
                             const SizedBox(height: _Gap.sm),
                             SearchShortcut(onTap: onSearchTap),

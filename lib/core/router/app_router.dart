@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:qatar_teachers/features/auth/presentation/screens/change_password_screen.dart';
 import 'package:qatar_teachers/features/auth/presentation/screens/login_screen.dart';
 import 'package:qatar_teachers/features/auth/presentation/screens/register_screen.dart';
+import 'package:qatar_teachers/features/chat/presentation/screens/teacher_chat_screen.dart';
+import 'package:qatar_teachers/features/chat/presentation/screens/teacher_conversations_screen.dart';
 import '../../features/on boarding/screen/onboarding_screen.dart';
 import '../../features/student side/booking/presentation/screens/student_booking_details_screen.dart';
 import '../../features/student side/notifications/presentation/screen/student_notifications_screen.dart';
@@ -34,6 +36,14 @@ class AppRouter {
         return MaterialPageRoute(
           builder: (_) => const TeacherNotificationsScreen(),
         );
+      case AppRoutes.teacherChatScreen:
+        final args = settings.arguments as TeacherChatArgs;
+        return MaterialPageRoute(
+          builder: (_) => TeacherChatScreen(
+            teacherId: args.teacherId,
+            teacherName: args.teacherName,
+          ),
+        );
       case AppRoutes.addCourse:
         return MaterialPageRoute(builder: (_) => const AddCourseScreen());
       case AppRoutes.allCourses:
@@ -59,10 +69,15 @@ class AppRouter {
           builder: (_) => TeacherBookingDetailsScreen(bookingId: bookingId),
         );
 
+      case AppRoutes.teacherConversations:
+        return MaterialPageRoute(
+          builder: (_) => const TeacherConversationsScreen(),
+        );
+
       default:
         return MaterialPageRoute(
           builder: (_) =>
-              const Scaffold(body: Center(child: Text("Not Found"))),
+          const Scaffold(body: Center(child: Text("Not Found"))),
         );
     }
   }
