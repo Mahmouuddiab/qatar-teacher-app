@@ -19,6 +19,8 @@ abstract class ChatDs {
     int page = 1,
     int pageSize = 20,
   });
+  Future<void> markRead(int otherUserId);
+  Future<int> getLastSeenMessageId(int otherUserId);
 }
 
 class ChatDsImpl implements ChatDs {
@@ -119,6 +121,53 @@ class ChatDsImpl implements ChatDs {
       throw ServerException(messageFromDio(e));
     } catch (e) {
       debugPrint('chat getConversations error: $e');
+      throw ServerException();
+    }
+  }
+
+  @override
+  Future<void> markRead(int otherUserId) async {
+    try {
+      final response = await DioHelper.put(
+        path: ApiConstants.chatRead,
+        query: {ChatQuery.otherUser: otherUserId},
+        withAuth: true,
+      );
+      if (response.statusCode == 200 || response.statusCode == 204) return;
+      throw ServerException(messageFromResponse(response));
+    } on ServerException {
+      rethrow;
+    } on DioException catch (e) {
+      throw ServerException(messageFromDio(e));
+    } catch (e) {
+      debugPrint('chat markRead error: $e');
+      throw ServerException();
+    }
+  }
+
+  @override
+  Future<int> getLastSeenMessageId(int otherUserId) async {
+    try {
+      final response = await DioHelper.get(
+        path: ApiConstants.chatSeen,
+        query: {ChatQuery.otherUser: otherUserId},
+        withAuth: true,
+      );
+
+      if (response.statusCode == 200) {
+        final data = response.data as Map<String, dynamic>;
+        final json = data['data'] is Map<String, dynamic>
+            ? data['data'] as Map<String, dynamic>
+            : data;
+        return ((json['lastSeenMessageId'] ?? 0) as num).toInt();
+      }
+      throw ServerException(messageFromResponse(response));
+    } on ServerException {
+      rethrow;
+    } on DioException catch (e) {
+      throw ServerException(messageFromDio(e));
+    } catch (e) {
+      debugPrint('chat getLastSeenMessageId error: $e');
       throw ServerException();
     }
   }

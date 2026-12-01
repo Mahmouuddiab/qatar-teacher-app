@@ -73,6 +73,7 @@ class _TeacherChatScreenState extends ConsumerState<TeacherChatScreen> {
   }
 
   Future<void> _attach() async {
+    FocusScope.of(context).unfocus();
     final action = await showAttachmentSheet(context);
     if (action == null || !mounted) return;
     try {
@@ -130,13 +131,18 @@ class _TeacherChatScreenState extends ConsumerState<TeacherChatScreen> {
           ref.read(chatProvider(widget.teacherId).notifier).load(silent: true),
       child: ListView.builder(
         reverse: true, // newest message stays at the bottom
+        keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
         physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
         itemCount: messages.length,
         itemBuilder: (_, i) {
           final m = messages[messages.length - 1 - i];
           // Keyed by id so playing voice/video keeps its state on refresh.
-          return ChatBubble(key: ValueKey(m.id), message: m);
+          return ChatBubble(
+              key: ValueKey(m.id),
+              message: m,
+              seen: m.isMine && m.id <= chat.lastSeenId
+          );
         },
       ),
     );
@@ -187,7 +193,13 @@ class _TeacherChatScreenState extends ConsumerState<TeacherChatScreen> {
       ),
       body: Column(
         children: [
-          Expanded(child: _body(chat)),
+          Expanded(
+            child: GestureDetector(
+              behavior: HitTestBehavior.translucent,
+              onTap: () => FocusScope.of(context).unfocus(),
+              child: _body(chat),
+            ),
+          ),
           ChatInputBar(
             controller: _controller,
             sending: sending,

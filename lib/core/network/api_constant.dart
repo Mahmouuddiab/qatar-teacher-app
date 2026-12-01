@@ -141,4 +141,8 @@ class ApiConstants {
 
   static const String chatConversations = '/api/chat/conversations';
 
+  static const String chatRead = '/api/chat/read';
+
+  static const String chatSeen = '/api/chat/seen';
+
 }

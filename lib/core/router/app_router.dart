@@ -4,6 +4,8 @@ import 'package:qatar_teachers/features/auth/presentation/screens/login_screen.d
 import 'package:qatar_teachers/features/auth/presentation/screens/register_screen.dart';
 import 'package:qatar_teachers/features/chat/presentation/screens/teacher_chat_screen.dart';
 import 'package:qatar_teachers/features/chat/presentation/screens/teacher_conversations_screen.dart';
+import '../../features/chat/presentation/screens/student_chat_screen.dart';
+import '../../features/chat/presentation/screens/student_conversation_screen.dart';
 import '../../features/on boarding/screen/onboarding_screen.dart';
 import '../../features/student side/booking/presentation/screens/student_booking_details_screen.dart';
 import '../../features/student side/notifications/presentation/screen/student_notifications_screen.dart';
@@ -74,10 +76,23 @@ class AppRouter {
           builder: (_) => const TeacherConversationsScreen(),
         );
 
+      case AppRoutes.studentConversations:
+        return MaterialPageRoute(
+          builder: (_) => const StudentConversationsScreen(),
+        );
+      case AppRoutes.studentChat:
+        final args = settings.arguments as StudentChatArgs;
+        return MaterialPageRoute(
+          builder: (_) => StudentChatScreen(
+            studentId: args.studentId,
+            studentName: args.studentName,
+          ),
+        );
+
       default:
         return MaterialPageRoute(
           builder: (_) =>
-          const Scaffold(body: Center(child: Text("Not Found"))),
+              const Scaffold(body: Center(child: Text("Not Found"))),
         );
     }
   }

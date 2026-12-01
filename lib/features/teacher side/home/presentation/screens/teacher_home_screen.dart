@@ -4,6 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:qatar_teachers/core/error/failure.dart';
 import 'package:qatar_teachers/core/router/app_routes.dart';
 import 'package:qatar_teachers/core/utils/app_colors.dart';
+import 'package:qatar_teachers/features/chat/presentation/widgets/student_chat_button.dart';
+import '../../../../chat/presentation/widgets/unread_badge.dart';
 import '../../../notifications/presentation/providers/teacher_notifications_providers.dart';
 import '../../../notifications/presentation/widgets/notification_bell.dart';
 import '../../domain/entities/course_entity.dart';
@@ -26,6 +28,10 @@ class TeacherHomeScreen extends ConsumerWidget {
 
   void _goToAddCourse(BuildContext context) {
     Navigator.pushNamed(context, AppRoutes.addCourse);
+  }
+
+  void _goToStudentChats(BuildContext context) {
+    Navigator.pushNamed(context, AppRoutes.studentConversations);
   }
 
   // ---------- formatting helpers ----------
@@ -54,26 +60,44 @@ class TeacherHomeScreen extends ConsumerWidget {
 
   // ---------- sections ----------
 
-  Widget _buildGreeting(String name) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 4),
-      child: Row(
-        children: [
-          Expanded(
-            child: Text(
-              name.isEmpty ? '' : 'Hello, $name',
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
-                fontSize: 20,
-                fontWeight: FontWeight.w500,
-                color: AppColors.primary,
+  Widget _buildGreeting(BuildContext context, String name) {
+    return Row(
+      children: [
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text(
+                'Welcome back,',
+                style: TextStyle(fontSize: 14, color: AppColors.textSecondary),
               ),
-            ),
+              const SizedBox(height: 2),
+              Text(
+                name,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  fontSize: 24,
+                  fontWeight: FontWeight.w800,
+                  color: AppColors.primary,
+                ),
+              ),
+            ],
           ),
-          const NotificationBell(),
-        ],
-      ),
+        ),
+
+        const SizedBox(width: 8),
+
+        // Chat button with unread messages badge
+        ChatUnreadBadge(
+          child: StudentChatButton(onTap: () => _goToStudentChats(context)),
+        ),
+
+        const SizedBox(width: 8),
+
+        // Notifications button
+        const TeacherNotificationBell(),
+      ],
     );
   }
 
@@ -237,8 +261,8 @@ class TeacherHomeScreen extends ConsumerWidget {
               physics: const AlwaysScrollableScrollPhysics(),
               padding: const EdgeInsets.all(16),
               children: [
-                // ---- Greeting + notifications bell ----
-                _buildGreeting(dashboard?.teacherName ?? ''),
+                // ---- Greeting + chat + notifications bell ----
+                _buildGreeting(context, dashboard?.teacherName ?? ''),
                 const SectionHeader(title: 'Dashboard'),
                 const SizedBox(height: 12),
                 Row(

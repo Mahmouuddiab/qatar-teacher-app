@@ -8,9 +8,12 @@ import 'chat_media_widgets.dart';
 import 'linki_fied.dart';
 
 class ChatBubble extends StatelessWidget {
-  const ChatBubble({super.key, required this.message});
+  const ChatBubble({super.key, required this.message, this.seen = false});
 
   final ChatMessageEntity message;
+
+  /// True when the other person has seen this message (only used for mine).
+  final bool seen;
 
   String get _time {
     final t = message.createdAt;
@@ -100,12 +103,25 @@ class ChatBubble extends StatelessWidget {
             const SizedBox(height: 4),
             Padding(
               padding: EdgeInsets.only(right: isVisual ? 8 : 0),
-              child: Text(
-                _time,
-                style: TextStyle(
-                  fontSize: 11,
-                  color: mine ? Colors.white70 : AppColors.textSecondary,
-                ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    _time,
+                    style: TextStyle(
+                      fontSize: 11,
+                      color: mine ? Colors.white70 : AppColors.textSecondary,
+                    ),
+                  ),
+                  if (mine) ...[
+                    const SizedBox(width: 4),
+                    Icon(
+                      seen ? Icons.done_all_rounded : Icons.done_rounded,
+                      size: 15,
+                      color: seen ? Colors.white : Colors.white60,
+                    ),
+                  ],
+                ],
               ),
             ),
           ],
