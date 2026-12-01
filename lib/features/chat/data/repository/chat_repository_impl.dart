@@ -30,6 +30,13 @@ class ChatRepositoryImpl implements ChatRepository {
   Future<List<ChatConversationEntity>> getConversations({
     int page = 1,
     int pageSize = 20,
-  }) =>
-      _guard(() => _remote.getConversations(page: page, pageSize: pageSize));
+  }) => _guard(() => _remote.getConversations(page: page, pageSize: pageSize));
+
+  @override
+  Future<void> markRead(int otherUserId) =>
+      _guard(() => _remote.markRead(otherUserId));
+
+  @override
+  Future<int> getLastSeenMessageId(int otherUserId) =>
+      _guard(() => _remote.getLastSeenMessageId(otherUserId));
 }

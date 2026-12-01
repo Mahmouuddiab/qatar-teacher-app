@@ -9,4 +9,6 @@ abstract class ChatRepository {
     int page = 1,
     int pageSize = 20,
   });
+  Future<void> markRead(int otherUserId);
+  Future<int> getLastSeenMessageId(int otherUserId);
 }

@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:qatar_teachers/core/cache/cache_helper.dart'; // adjust to your real path
 import 'package:qatar_teachers/core/error/app_exception.dart';
 import 'package:qatar_teachers/core/error/failure.dart';
 import 'package:qatar_teachers/core/params/send_message_params.dart';
@@ -9,21 +10,35 @@ import '../../domain/entities/chat_conversation_entity.dart';
 import '../../domain/entities/chat_message_entity.dart';
 import '../../domain/repository/chat_repository.dart';
 import '../../domain/usecases/get_conversations_usecase.dart';
+import '../../domain/usecases/get_last_seen_usecase.dart';
 import '../../domain/usecases/get_messages_usecase.dart';
+import '../../domain/usecases/mark_read_usecase.dart';
 import '../../domain/usecases/send_message_usecase.dart';
 
 final chatDsProvider = Provider<ChatDs>((ref) => ChatDsImpl());
 
 final chatRepositoryProvider = Provider<ChatRepository>(
-  (ref) => ChatRepositoryImpl(ref.watch(chatDsProvider)),
+      (ref) => ChatRepositoryImpl(ref.watch(chatDsProvider)),
 );
 
 final sendMessageUseCaseProvider = Provider<SendMessageUseCase>(
-  (ref) => SendMessageUseCase(ref.watch(chatRepositoryProvider)),
+      (ref) => SendMessageUseCase(ref.watch(chatRepositoryProvider)),
 );
 
 final getMessagesUseCaseProvider = Provider<GetMessagesUseCase>(
-  (ref) => GetMessagesUseCase(ref.watch(chatRepositoryProvider)),
+      (ref) => GetMessagesUseCase(ref.watch(chatRepositoryProvider)),
+);
+
+final getConversationsUseCaseProvider = Provider<GetConversationsUseCase>(
+      (ref) => GetConversationsUseCase(ref.watch(chatRepositoryProvider)),
+);
+
+final markReadUseCaseProvider = Provider<MarkReadUseCase>(
+      (ref) => MarkReadUseCase(ref.watch(chatRepositoryProvider)),
+);
+
+final getLastSeenUseCaseProvider = Provider<GetLastSeenUseCase>(
+      (ref) => GetLastSeenUseCase(ref.watch(chatRepositoryProvider)),
 );
 
 /// State = "sending in progress".
@@ -32,8 +47,8 @@ class SendMessageNotifier extends Notifier<bool> {
   bool build() => false;
 
   Future<({ChatMessageEntity? message, String? error})> send(
-    SendMessageParams params,
-  ) async {
+      SendMessageParams params,
+      ) async {
     if (state) return (message: null, error: null);
     state = true;
     try {
@@ -62,23 +77,34 @@ class ChatState {
   final bool loading;
   final String? error;
 
-  const ChatState({this.messages = const [], this.loading = false, this.error});
+  /// Highest of my messages the other person has seen (0 = none).
+  final int lastSeenId;
+
+  const ChatState({
+    this.messages = const [],
+    this.loading = false,
+    this.error,
+    this.lastSeenId = 0,
+  });
 
   ChatState copyWith({
     List<ChatMessageEntity>? messages,
     bool? loading,
     String? error,
+    int? lastSeenId,
     bool clearError = false,
   }) => ChatState(
     messages: messages ?? this.messages,
     loading: loading ?? this.loading,
     error: clearError ? null : (error ?? this.error),
+    lastSeenId: lastSeenId ?? this.lastSeenId,
   );
 }
 
 /// One conversation per other-user id. Loads history on open, refreshes
-/// quietly every few seconds to pick up replies, and stops when the screen
-/// closes (autoDispose).
+/// quietly every few seconds to pick up replies, marks the other person's
+/// messages as read, tracks which of my messages were seen, and stops when
+/// the screen closes (autoDispose).
 class ChatNotifier extends Notifier<ChatState> {
   ChatNotifier(this.otherUserId);
 
@@ -87,6 +113,7 @@ class ChatNotifier extends Notifier<ChatState> {
   static const _pollEvery = Duration(seconds: 5);
   Timer? _timer;
   bool _disposed = false;
+  bool _marking = false;
 
   @override
   ChatState build() {
@@ -119,13 +146,52 @@ class ChatNotifier extends Notifier<ChatState> {
       final merged = byId.values.toList()
         ..sort((a, b) => a.createdAt.compareTo(b.createdAt));
 
-      state = ChatState(messages: merged);
+      // Keep lastSeenId: a plain ChatState(...) would reset it to 0.
+      state = ChatState(messages: merged, lastSeenId: state.lastSeenId);
+
+      // Only call when the other person has messages I haven't read, so the
+      // 5-second polling doesn't hit the server needlessly.
+      if (fetched.any((m) => !m.isMine && !m.isRead)) {
+        await _markRead();
+      }
+      await _refreshSeen(merged);
     } on AppException catch (e) {
       _fail(e.message, silent);
     } on Failure catch (f) {
       _fail(f.message, silent);
     } catch (_) {
       _fail('Failed to load messages', silent);
+    }
+  }
+
+  /// Best effort: failing to mark as read must never break the chat.
+  Future<void> _markRead() async {
+    if (_marking || _disposed) return;
+    _marking = true;
+    try {
+      await ref.read(markReadUseCaseProvider)(otherUserId);
+      if (_disposed) return;
+      ref.invalidate(chatUnreadCountProvider);
+      ref.invalidate(conversationsProvider);
+    } catch (_) {
+      // ignored on purpose
+    } finally {
+      _marking = false;
+    }
+  }
+
+  /// Best effort. Only asks the server while some of my messages are not
+  /// yet known to be seen, so polling doesn't send needless requests.
+  Future<void> _refreshSeen(List<ChatMessageEntity> messages) async {
+    if (_disposed) return;
+    final pending = messages.any((m) => m.isMine && m.id > state.lastSeenId);
+    if (!pending) return;
+    try {
+      final id = await ref.read(getLastSeenUseCaseProvider)(otherUserId);
+      if (_disposed || id == state.lastSeenId) return;
+      state = state.copyWith(lastSeenId: id);
+    } catch (_) {
+      // ignored on purpose
     }
   }
 
@@ -145,15 +211,26 @@ class ChatNotifier extends Notifier<ChatState> {
 final chatProvider = NotifierProvider.autoDispose
     .family<ChatNotifier, ChatState, int>(ChatNotifier.new);
 
-final getConversationsUseCaseProvider = Provider<GetConversationsUseCase>(
-  (ref) => GetConversationsUseCase(ref.watch(chatRepositoryProvider)),
-);
+// ───────────────────────── Conversations list ─────────────────────────
 
 /// autoDispose: reloads every time the Chats screen opens.
 final conversationsProvider =
-    FutureProvider.autoDispose<List<ChatConversationEntity>>((ref) async {
-      final list = await ref.read(getConversationsUseCaseProvider)();
-      return [...list]..sort(
+FutureProvider.autoDispose<List<ChatConversationEntity>>((ref) async {
+  final list = await ref.read(getConversationsUseCaseProvider)();
+  return [...list]..sort(
         (a, b) => (b.lastAt ?? DateTime(0)).compareTo(a.lastAt ?? DateTime(0)),
-      );
-    });
+  );
+});
+
+/// Total unread messages across all conversations, for the home chat badge.
+/// Re-fetches itself every 15 seconds while something watches it, and never
+/// calls the API when logged out.
+final chatUnreadCountProvider = FutureProvider.autoDispose<int>((ref) async {
+  final timer = Timer(const Duration(seconds: 15), ref.invalidateSelf);
+  ref.onDispose(timer.cancel);
+
+  if (!await CacheHelper.isLoggedIn()) return 0;
+
+  final list = await ref.read(getConversationsUseCaseProvider)();
+  return list.fold<int>(0, (sum, c) => sum + c.unreadCount);
+});

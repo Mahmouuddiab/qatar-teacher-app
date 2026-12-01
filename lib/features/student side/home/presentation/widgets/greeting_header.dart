@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:qatar_teachers/core/utils/app_colors.dart';
 import 'package:qatar_teachers/features/chat/presentation/widgets/student_chat_button.dart';
+import 'package:qatar_teachers/features/chat/presentation/widgets/unread_badge.dart';
 import '../../../notifications/presentation/widgets/student_notification_bell.dart';
 
 class GreetingHeader extends StatelessWidget {
@@ -44,8 +45,10 @@ class GreetingHeader extends StatelessWidget {
 
         const SizedBox(width: 8),
 
-        // Chat button
-        StudentChatButton(onTap: onChatTap),
+        // Chat button with unread messages badge
+        ChatUnreadBadge(
+          child: StudentChatButton(onTap: onChatTap),
+        ),
 
         const SizedBox(width: 8),
 
