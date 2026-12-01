@@ -8,6 +8,9 @@ enum AttachmentAction { camera, gallery, video, file, location }
 class AttachmentException implements Exception {
   final String message;
   const AttachmentException(this.message);
+
+  @override
+  String toString() => message;
 }
 
 class ChatAttachmentPicker {
@@ -20,49 +23,61 @@ class ChatAttachmentPicker {
       ) async {
     switch (action) {
       case AttachmentAction.camera:
-        final x = await _picker.pickImage(
-            source: ImageSource.camera, imageQuality: 80);
-        return x == null
-            ? null
-            : SendMessageParams.file(receiverId, MessageType.image, x.path);
+        return _image(ImageSource.camera, receiverId);
+
       case AttachmentAction.gallery:
-        final x = await _picker.pickImage(
-            source: ImageSource.gallery, imageQuality: 80);
-        return x == null
-            ? null
-            : SendMessageParams.file(receiverId, MessageType.image, x.path);
+        return _image(ImageSource.gallery, receiverId);
+
       case AttachmentAction.video:
-        final x = await _picker.pickVideo(
+        final video = await _picker.pickVideo(
           source: ImageSource.gallery,
           maxDuration: const Duration(minutes: 3),
         );
-        return x == null
+        return video == null
             ? null
-            : SendMessageParams.file(receiverId, MessageType.video, x.path);
+            : SendMessageParams.file(receiverId, MessageType.video, video.path);
+
       case AttachmentAction.file:
-        final r = await FilePicker.platform.pickFiles();
-        final path = r?.files.single.path;
+        final file = await FilePicker.pickFile();
+        final path = file?.path;
         return path == null
             ? null
             : SendMessageParams.file(receiverId, MessageType.file, path);
+
       case AttachmentAction.location:
         return _location(receiverId);
     }
+  }
+
+  static Future<SendMessageParams?> _image(
+      ImageSource source,
+      int receiverId,
+      ) async {
+    final image = await _picker.pickImage(source: source, imageQuality: 80);
+    return image == null
+        ? null
+        : SendMessageParams.file(receiverId, MessageType.image, image.path);
   }
 
   static Future<SendMessageParams> _location(int receiverId) async {
     if (!await Geolocator.isLocationServiceEnabled()) {
       throw const AttachmentException('Turn on location services');
     }
-    var perm = await Geolocator.checkPermission();
-    if (perm == LocationPermission.denied) {
-      perm = await Geolocator.requestPermission();
+
+    var permission = await Geolocator.checkPermission();
+    if (permission == LocationPermission.denied) {
+      permission = await Geolocator.requestPermission();
     }
-    if (perm == LocationPermission.denied ||
-        perm == LocationPermission.deniedForever) {
+    if (permission == LocationPermission.denied ||
+        permission == LocationPermission.deniedForever) {
       throw const AttachmentException('Location permission denied');
     }
-    final p = await Geolocator.getCurrentPosition();
-    return SendMessageParams.location(receiverId, p.latitude, p.longitude);
+
+    final position = await Geolocator.getCurrentPosition();
+    return SendMessageParams.location(
+      receiverId,
+      position.latitude,
+      position.longitude,
+    );
   }
 }
