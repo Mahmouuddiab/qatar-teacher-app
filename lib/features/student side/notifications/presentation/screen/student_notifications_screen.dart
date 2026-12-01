@@ -40,10 +40,27 @@ class _StudentNotificationsScreenState
           .read(studentNotificationActionsProvider.notifier)
           .markRead(n.id);
     }
+    if (!mounted) return;
 
-    // 2. Then open the booking
+    // 2. Chat message: open the conversation with the sender
+    final senderId = n.senderId;
+    if (senderId != null) {
+      await Navigator.pushNamed(
+        context,
+        AppRoutes.teacherConversations,
+        arguments: senderId,
+      );
+
+      // The chat marks its notifications as read, so reload on return.
+      if (!mounted) return;
+      ref.invalidate(studentNotificationsProvider);
+      ref.invalidate(studentUnreadCountProvider);
+      return;
+    }
+
+    // 3. Otherwise open the booking
     final bookingId = n.bookingId;
-    if (bookingId == null || !mounted) return;
+    if (bookingId == null) return;
 
     Navigator.pushNamed(
       context,
@@ -131,21 +148,21 @@ class _StudentNotificationsScreenState
                 onRefresh: _refresh,
                 child: items.isEmpty
                     ? ListView(
-                        physics: const AlwaysScrollableScrollPhysics(),
-                        children: [
-                          NotificationsEmptyView(unreadOnly: _unreadOnly),
-                        ],
-                      )
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  children: [
+                    NotificationsEmptyView(unreadOnly: _unreadOnly),
+                  ],
+                )
                     : ListView.separated(
-                        physics: const AlwaysScrollableScrollPhysics(),
-                        padding: const EdgeInsets.fromLTRB(16, 4, 16, 32),
-                        itemCount: items.length,
-                        separatorBuilder: (_, __) => const SizedBox(height: 10),
-                        itemBuilder: (_, i) => NotificationTile(
-                          item: items[i],
-                          onTap: () => _open(items[i]),
-                        ),
-                      ),
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 32),
+                  itemCount: items.length,
+                  separatorBuilder: (_, __) => const SizedBox(height: 10),
+                  itemBuilder: (_, i) => NotificationTile(
+                    item: items[i],
+                    onTap: () => _open(items[i]),
+                  ),
+                ),
               ),
             ),
           ),
