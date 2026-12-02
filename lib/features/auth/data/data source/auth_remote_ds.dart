@@ -28,6 +28,7 @@ class AuthRemoteDSImpl implements AuthRemoteDs {
       if (response.statusCode == 200) {
         final user = UserModel.fromJson(response.data);
         await CacheHelper.saveToken(user.token);
+        await CacheHelper.saveRole(user.role);
         await FcmService.instance.registerToken();
         return user;
       }

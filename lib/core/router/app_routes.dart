@@ -1,7 +1,10 @@
 class AppRoutes {
+  static const String splash = '/SplashScreen';
   static const String onBoarding = '/BoardingScreen';
   static const String register = '/RegisterScreen';
   static const String login = '/LoginScreen';
+  static const String studentNavigation = '/StudentNavigationScreen';
+  static const String teacherNavigation = '/TeacherNavigationScreen';
   static const String addCourse = '/AddCourseScreen';
   static const String courseDetails = '/CourseDetailsScreen';
   static const String allCourses = '/AllCoursesScreen';
