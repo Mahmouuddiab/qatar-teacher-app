@@ -52,7 +52,7 @@ class TeacherConversationsScreen extends ConsumerWidget {
         automaticallyImplyLeading: false,
         leading: IconButton(
           icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 20),
-          color: AppColors.textPrimary,
+          color: AppColors.primary,
           onPressed: () => Navigator.maybePop(context),
         ),
         backgroundColor: AppColors.background,
@@ -62,7 +62,7 @@ class TeacherConversationsScreen extends ConsumerWidget {
         title: const Text(
           'Chats',
           style: TextStyle(
-            color: AppColors.textPrimary,
+            color: AppColors.primary,
             fontSize: 18,
             fontWeight: FontWeight.w700,
           ),

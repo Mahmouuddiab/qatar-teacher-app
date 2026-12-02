@@ -7,7 +7,6 @@ import 'package:qatar_teachers/core/router/app_router.dart';
 import 'package:qatar_teachers/core/router/app_routes.dart';
 import 'package:qatar_teachers/core/services/fcm_services.dart';
 import 'package:qatar_teachers/core/widgets/app_snackbar.dart';
-
 import 'firebase_options.dart';
 
 Future<void> main() async {
@@ -51,7 +50,7 @@ class MyApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       navigatorKey: FcmService.instance.navigatorKey,
       scaffoldMessengerKey: AppSnackBar.messengerKey,
-      initialRoute: AppRoutes.onBoarding,
+      initialRoute: AppRoutes.splash,
       onGenerateRoute: AppRouter.generateRoute,
     );
   }
