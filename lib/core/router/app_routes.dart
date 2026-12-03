@@ -18,4 +18,6 @@ class AppRoutes {
   static const String teacherConversations = '/TeacherConversationsScreen';
   static const String studentConversations = '/StudentConversationsScreen';
   static const String studentChat = '/StudentChatScreen';
+  static const String forgotPassword = '/ForgotPasswordScreen';
+  static const String verifyResetOtp = '/VerifyResetOtpScreen';
 }

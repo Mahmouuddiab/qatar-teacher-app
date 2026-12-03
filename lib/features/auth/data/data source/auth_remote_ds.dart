@@ -5,16 +5,21 @@ import 'package:qatar_teachers/core/error/app_exception.dart';
 import 'package:qatar_teachers/core/network/api_constant.dart';
 import 'package:qatar_teachers/core/network/dio_helper.dart';
 import 'package:qatar_teachers/core/params/change_password_params.dart';
+import 'package:qatar_teachers/core/params/forgot_password_params.dart';
 import 'package:qatar_teachers/core/params/login_params.dart';
 import 'package:qatar_teachers/core/params/register_params.dart';
+import 'package:qatar_teachers/core/params/verify_reset_otp_params.dart';
 import 'package:qatar_teachers/core/services/fcm_services.dart';
 import 'package:qatar_teachers/features/auth/data/model/user_model.dart';
+import 'package:qatar_teachers/features/auth/data/model/verify_otp_result_model.dart';
 
 abstract class AuthRemoteDs {
   Future<UserModel> register(RegisterParams registerParams);
   Future<UserModel> login(LoginParams loginParams);
   Future<void> changePassword(ChangePasswordParams params);
   Future<void> logout();
+  Future<String> forgotPassword(ForgotPasswordParams params);
+  Future<VerifyOtpResultModel> verifyResetOtp(VerifyResetOtpParams params);
 }
 
 class AuthRemoteDSImpl implements AuthRemoteDs {
@@ -131,6 +136,67 @@ class AuthRemoteDSImpl implements AuthRemoteDs {
     } catch (e) {
       debugPrint('logout error: $e');
       throw ServerException();
+    }
+  }
+
+  @override
+  Future<String> forgotPassword(ForgotPasswordParams params) async {
+    try {
+      final response = await DioHelper.post(
+        path: ApiConstants.forgotPassword,
+        data: params.toJson(),
+      );
+      if (response.statusCode == 200) {
+        return _messageFromData(
+          response.data,
+          fallback: 'If this email is registered, a verification code has been sent.',
+        );
+      }
+      throw ServerException(
+        _messageFromData(response.data, fallback: 'Failed to send code'),
+      );
+    } on AppException {
+      rethrow;
+    } on DioException catch (e) {
+      throw ServerException(
+        _messageFromData(
+          e.response?.data,
+          fallback: e.message ?? 'Network error',
+        ),
+      );
+    } catch (e) {
+      throw ServerException(e.toString());
+    }
+  }
+
+  @override
+  Future<VerifyOtpResultModel> verifyResetOtp(VerifyResetOtpParams params) async {
+    try {
+      final response = await DioHelper.post(
+        path: ApiConstants.verifyResetOtp,
+        data: params.toJson(),
+      );
+      if (response.statusCode == 200) {
+        final result = VerifyOtpResultModel.fromJson(response.data);
+        if (result.resetToken.isEmpty) {
+          throw ServerException('Invalid server response');
+        }
+        return result;
+      }
+      throw ServerException(
+        _messageFromData(response.data, fallback: 'Invalid or expired code'),
+      );
+    } on AppException {
+      rethrow;
+    } on DioException catch (e) {
+      throw ServerException(
+        _messageFromData(
+          e.response?.data,
+          fallback: e.message ?? 'Network error',
+        ),
+      );
+    } catch (e) {
+      throw ServerException(e.toString());
     }
   }
 }

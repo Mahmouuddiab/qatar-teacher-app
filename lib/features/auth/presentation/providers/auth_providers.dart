@@ -1,18 +1,26 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/legacy.dart';
 import 'package:qatar_teachers/core/cache/cache_helper.dart';
+import 'package:qatar_teachers/core/error/app_exception.dart';
 import 'package:qatar_teachers/core/error/failure.dart';
 import 'package:qatar_teachers/core/params/change_password_params.dart';
+import 'package:qatar_teachers/core/params/forgot_password_params.dart';
 import 'package:qatar_teachers/core/params/login_params.dart';
 import 'package:qatar_teachers/core/params/register_params.dart';
+import 'package:qatar_teachers/core/params/verify_reset_otp_params.dart';
 import 'package:qatar_teachers/features/auth/data/data%20source/auth_remote_ds.dart';
 import 'package:qatar_teachers/features/auth/data/repository/auth_repository_impl.dart';
 import 'package:qatar_teachers/features/auth/domain/entity/user_entity.dart';
+import 'package:qatar_teachers/features/auth/domain/entity/verify_otp_result_entity.dart';
 import 'package:qatar_teachers/features/auth/domain/repository/auth_repository.dart';
 import 'package:qatar_teachers/features/auth/domain/usecase/change_password_usecase.dart';
+import 'package:qatar_teachers/features/auth/domain/usecase/forgot_password_usecase.dart';
 import 'package:qatar_teachers/features/auth/domain/usecase/login_usecase.dart';
 import 'package:qatar_teachers/features/auth/domain/usecase/logout_usecase.dart';
 import 'package:qatar_teachers/features/auth/domain/usecase/register_usecase.dart';
+import 'package:qatar_teachers/features/auth/domain/usecase/verify_reset_otp_usecase.dart';
+
+/// ───────────── Dependencies ─────────────
 
 final authRemoteDsProvider = Provider<AuthRemoteDs>((ref) {
   return AuthRemoteDSImpl();
@@ -38,7 +46,15 @@ final logoutUseCaseProvider = Provider<LogoutUseCase>(
   (ref) => LogoutUseCase(ref.watch(authRepositoryProvider)),
 );
 
-/// ---------- Login ----------
+final forgotPasswordUseCaseProvider = Provider<ForgotPasswordUseCase>(
+  (ref) => ForgotPasswordUseCase(ref.watch(authRepositoryProvider)),
+);
+
+final verifyResetOtpUseCaseProvider = Provider<VerifyResetOtpUseCase>(
+  (ref) => VerifyResetOtpUseCase(ref.watch(authRepositoryProvider)),
+);
+
+/// ───────────── Login ─────────────
 
 /// Login state: AsyncData(null) = idle, AsyncLoading, AsyncData(user), AsyncError.
 final loginStateProvider = StateProvider.autoDispose<AsyncValue<UserEntity?>>(
@@ -63,7 +79,7 @@ final loginProvider = Provider.autoDispose<Future<bool> Function(LoginParams)>((
   };
 });
 
-/// ---------- Register ----------
+/// ───────────── Register ─────────────
 
 final registerStateProvider =
     StateProvider.autoDispose<AsyncValue<UserEntity?>>(
@@ -147,8 +163,7 @@ class LogoutNotifier extends Notifier<LogoutStatus> {
 
     try {
       await ref.read(logoutUseCaseProvider)();
-    } catch (_) {
-    }
+    } catch (_) {}
 
     // TODO: replace with your own token/session clearing
     await CacheHelper.clearToken();
@@ -160,4 +175,129 @@ class LogoutNotifier extends Notifier<LogoutStatus> {
 final logoutProvider =
     NotifierProvider.autoDispose<LogoutNotifier, LogoutStatus>(
       LogoutNotifier.new,
+    );
+
+/// ───────────── Forgot password ─────────────
+
+enum ForgotPasswordStatus { initial, loading, success, failure }
+
+class ForgotPasswordState {
+  final ForgotPasswordStatus status;
+  final String? email; // set once a code was sent successfully
+  final String? message;
+  final String? errorMessage;
+
+  const ForgotPasswordState({
+    this.status = ForgotPasswordStatus.initial,
+    this.email,
+    this.message,
+    this.errorMessage,
+  });
+
+  bool get isLoading => status == ForgotPasswordStatus.loading;
+  bool get codeSent => email != null;
+}
+
+class ForgotPasswordNotifier extends Notifier<ForgotPasswordState> {
+  @override
+  ForgotPasswordState build() => const ForgotPasswordState();
+
+  Future<void> sendCode(String email) async {
+    if (state.isLoading) return;
+
+    // Keep email/message so the success view stays visible during resend.
+    state = ForgotPasswordState(
+      status: ForgotPasswordStatus.loading,
+      email: state.email,
+      message: state.message,
+    );
+
+    try {
+      final message = await ref.read(forgotPasswordUseCaseProvider)(
+        ForgotPasswordParams(email: email),
+      );
+      state = ForgotPasswordState(
+        status: ForgotPasswordStatus.success,
+        email: email.trim(),
+        message: message,
+      );
+    } on AppException catch (e) {
+      _fail(e.message);
+    } on Failure catch (f) {
+      _fail(f.message);
+    } catch (_) {
+      _fail(null);
+    }
+  }
+
+  void _fail(String? message) {
+    state = ForgotPasswordState(
+      status: ForgotPasswordStatus.failure,
+      email: state.email, // stays on success view if this was a resend
+      message: state.message,
+      errorMessage: message ?? 'Something went wrong, please try again',
+    );
+  }
+
+  void reset() => state = const ForgotPasswordState();
+}
+
+final forgotPasswordProvider =
+    NotifierProvider.autoDispose<ForgotPasswordNotifier, ForgotPasswordState>(
+      ForgotPasswordNotifier.new,
+    );
+
+/// ───────────── Verify reset OTP ─────────────
+
+enum VerifyOtpStatus { initial, loading, success, failure }
+
+class VerifyOtpState {
+  final VerifyOtpStatus status;
+  final VerifyOtpResultEntity? result;
+  final String? errorMessage;
+
+  const VerifyOtpState({
+    this.status = VerifyOtpStatus.initial,
+    this.result,
+    this.errorMessage,
+  });
+
+  bool get isLoading => status == VerifyOtpStatus.loading;
+}
+
+class VerifyOtpNotifier extends Notifier<VerifyOtpState> {
+  @override
+  VerifyOtpState build() => const VerifyOtpState();
+
+  Future<void> verify({required String email, required String otp}) async {
+    if (state.isLoading) return;
+    state = const VerifyOtpState(status: VerifyOtpStatus.loading);
+
+    try {
+      final result = await ref.read(verifyResetOtpUseCaseProvider)(
+        VerifyResetOtpParams(email: email, otp: otp),
+      );
+      state = VerifyOtpState(status: VerifyOtpStatus.success, result: result);
+    } on AppException catch (e) {
+      _fail(e.message);
+    } on Failure catch (f) {
+      _fail(f.message);
+    } catch (_) {
+      _fail(null);
+    }
+  }
+
+  void _fail(String? message) {
+    state = VerifyOtpState(
+      status: VerifyOtpStatus.failure,
+      errorMessage: message ?? 'Invalid or expired code',
+    );
+  }
+
+  void reset() => state = const VerifyOtpState();
+}
+
+final verifyOtpProvider =
+    NotifierProvider.autoDispose<VerifyOtpNotifier, VerifyOtpState>(
+      VerifyOtpNotifier.new,
     );
