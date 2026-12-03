@@ -145,4 +145,8 @@ class ApiConstants {
 
   static const String chatSeen = '/api/chat/seen';
 
+  static const String forgotPassword = '/api/Auth/forgot-password';
+
+  static const String verifyResetOtp = '/api/Auth/verify-reset-otp';
+
 }

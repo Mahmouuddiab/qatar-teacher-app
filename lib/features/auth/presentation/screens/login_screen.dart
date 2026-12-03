@@ -230,9 +230,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   child: GestureDetector(
                     onTap: isLoading
                         ? null
-                        : () {
-                      // TODO: Navigate to Forgot Password screen
-                    },
+                        : () => Navigator.pushNamed(context, AppRoutes.forgotPassword),
                     child: const Text(
                       'Forgot Password?',
                       style: TextStyle(

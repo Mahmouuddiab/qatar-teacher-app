@@ -2,8 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:qatar_teachers/core/screens/student_navigation_screen.dart';
 import 'package:qatar_teachers/core/screens/teacher_navigation_screen.dart';
 import 'package:qatar_teachers/features/auth/presentation/screens/change_password_screen.dart';
+import 'package:qatar_teachers/features/auth/presentation/screens/forgot_password_screen.dart';
 import 'package:qatar_teachers/features/auth/presentation/screens/login_screen.dart';
 import 'package:qatar_teachers/features/auth/presentation/screens/register_screen.dart';
+import 'package:qatar_teachers/features/auth/presentation/screens/verify_reset_otp_screen.dart';
 import 'package:qatar_teachers/features/chat/presentation/screens/teacher_chat_screen.dart';
 import 'package:qatar_teachers/features/chat/presentation/screens/teacher_conversations_screen.dart';
 import 'package:qatar_teachers/features/splash/screen/splash_screen.dart';
@@ -22,87 +24,111 @@ import '../../features/teacher side/notifications/presentation/screens/teacher_n
 import 'app_routes.dart';
 
 class AppRouter {
+  AppRouter._();
+
   static Route<dynamic> generateRoute(RouteSettings settings) {
+    final args = settings.arguments;
+
     switch (settings.name) {
+    // ───────────── General ─────────────
       case AppRoutes.splash:
-        return MaterialPageRoute(builder: (_) => const SplashScreen());
+        return _page(const SplashScreen());
+
       case AppRoutes.onBoarding:
-        return MaterialPageRoute(builder: (_) => OnboardingScreen());
+        return _page(OnboardingScreen());
+
+    // ───────────── Auth ─────────────
       case AppRoutes.register:
-        return MaterialPageRoute(builder: (_) => RegisterScreen());
+        return _page(RegisterScreen());
+
       case AppRoutes.login:
-        return MaterialPageRoute(builder: (_) => LoginScreen());
-      case AppRoutes.studentNavigation:
-        return MaterialPageRoute(builder: (_) => StudentNavigationScreen());
-      case AppRoutes.teacherNavigation:
-        return MaterialPageRoute(builder: (_) => TeacherNavigationScreen());
+        return _page(LoginScreen());
+
       case AppRoutes.changePassword:
-        return MaterialPageRoute(builder: (_) => const ChangePasswordScreen());
+        return _page(const ChangePasswordScreen());
+
+      case AppRoutes.forgotPassword:
+        return _page(const ForgotPasswordScreen());
+
+      case AppRoutes.verifyResetOtp:
+        if (args is! String) return _notFound();
+        return _page(VerifyResetOtpScreen(email: args));
+
+    // ───────────── Navigation ─────────────
+      case AppRoutes.studentNavigation:
+        return _page(StudentNavigationScreen());
+
+      case AppRoutes.teacherNavigation:
+        return _page(TeacherNavigationScreen());
+
+    // ───────────── Teacher: courses ─────────────
+      case AppRoutes.addCourse:
+        return _page(const AddCourseScreen());
+
+      case AppRoutes.allCourses:
+        return _page(const AllCoursesScreen());
+
+      case AppRoutes.courseDetails:
+        if (args is! int) return _notFound();
+        return _page(CourseDetailsScreen(courseId: args));
+
+      case AppRoutes.editCourse:
+        if (args is! CourseEntity) return _notFound();
+        return _page(EditCourseScreen(course: args));
+
+    // ───────────── Bookings ─────────────
+      case AppRoutes.teacherBookingDetails:
+        if (args is! int) return _notFound();
+        return _page(TeacherBookingDetailsScreen(bookingId: args));
+
       case AppRoutes.studentBookingDetails:
-        final id = settings.arguments as int;
-        return MaterialPageRoute(
-          builder: (_) => StudentBookingDetailsScreen(bookingId: id),
-        );
+        if (args is! int) return _notFound();
+        return _page(StudentBookingDetailsScreen(bookingId: args));
+
+    // ───────────── Notifications ─────────────
       case AppRoutes.teacherNotifications:
-        return MaterialPageRoute(
-          builder: (_) => const TeacherNotificationsScreen(),
-        );
+        return _page(const TeacherNotificationsScreen());
+
+      case AppRoutes.studentNotifications:
+        return _page(const StudentNotificationsScreen());
+
+    // ───────────── Chat ─────────────
+      case AppRoutes.teacherConversations:
+        return _page(const TeacherConversationsScreen());
+
+      case AppRoutes.studentConversations:
+        return _page(const StudentConversationsScreen());
+
       case AppRoutes.teacherChatScreen:
-        final args = settings.arguments as TeacherChatArgs;
-        return MaterialPageRoute(
-          builder: (_) => TeacherChatScreen(
+        if (args is! TeacherChatArgs) return _notFound();
+        return _page(
+          TeacherChatScreen(
             teacherId: args.teacherId,
             teacherName: args.teacherName,
           ),
         );
-      case AppRoutes.addCourse:
-        return MaterialPageRoute(builder: (_) => const AddCourseScreen());
-      case AppRoutes.allCourses:
-        return MaterialPageRoute(builder: (_) => const AllCoursesScreen());
-      case AppRoutes.studentNotifications:
-        return MaterialPageRoute(
-          builder: (_) => const StudentNotificationsScreen(),
-        );
-      case AppRoutes.courseDetails:
-        final courseId = settings.arguments as int;
-        return MaterialPageRoute(
-          builder: (_) => CourseDetailsScreen(courseId: courseId),
-        );
-      case AppRoutes.editCourse:
-        final course = settings.arguments as CourseEntity;
-        return MaterialPageRoute(
-          builder: (_) => EditCourseScreen(course: course),
-        );
 
-      case AppRoutes.teacherBookingDetails:
-        final bookingId = settings.arguments as int;
-        return MaterialPageRoute(
-          builder: (_) => TeacherBookingDetailsScreen(bookingId: bookingId),
-        );
-
-      case AppRoutes.teacherConversations:
-        return MaterialPageRoute(
-          builder: (_) => const TeacherConversationsScreen(),
-        );
-
-      case AppRoutes.studentConversations:
-        return MaterialPageRoute(
-          builder: (_) => const StudentConversationsScreen(),
-        );
       case AppRoutes.studentChat:
-        final args = settings.arguments as StudentChatArgs;
-        return MaterialPageRoute(
-          builder: (_) => StudentChatScreen(
+        if (args is! StudentChatArgs) return _notFound();
+        return _page(
+          StudentChatScreen(
             studentId: args.studentId,
             studentName: args.studentName,
           ),
         );
 
       default:
-        return MaterialPageRoute(
-          builder: (_) =>
-              const Scaffold(body: Center(child: Text("Not Found"))),
-        );
+        return _notFound();
     }
+  }
+
+  static MaterialPageRoute<dynamic> _page(Widget screen) {
+    return MaterialPageRoute(builder: (_) => screen);
+  }
+
+  static Route<dynamic> _notFound() {
+    return MaterialPageRoute(
+      builder: (_) => const Scaffold(body: Center(child: Text("Not Found"))),
+    );
   }
 }
