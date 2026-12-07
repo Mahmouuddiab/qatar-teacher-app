@@ -1,4 +1,6 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:qatar_teachers/core/localization/translation_keys.dart';
 import 'package:qatar_teachers/core/utils/app_colors.dart';
 
 class ForgotPasswordEmailField extends StatelessWidget {
@@ -17,8 +19,12 @@ class ForgotPasswordEmailField extends StatelessWidget {
 
   String? _validate(String? value) {
     final email = value?.trim() ?? '';
-    if (email.isEmpty) return 'Please enter your email';
-    if (!_emailRegex.hasMatch(email)) return 'Please enter a valid email';
+    if (email.isEmpty) {
+      return TranslationKeys.forgotPassword.valEmailRequired.tr();
+    }
+    if (!_emailRegex.hasMatch(email)) {
+      return TranslationKeys.forgotPassword.valEmailInvalid.tr();
+    }
     return null;
   }
 
@@ -32,9 +38,9 @@ class ForgotPasswordEmailField extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
-          'Email',
-          style: TextStyle(
+        Text(
+          TranslationKeys.forgotPassword.email.tr(),
+          style: const TextStyle(
             fontSize: 14,
             fontWeight: FontWeight.w600,
             color: Colors.black87,
