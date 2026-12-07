@@ -1,7 +1,10 @@
 import 'dart:async';
+// `hide TextDirection` avoids a clash with Flutter's TextDirection (intl exports one too)
+import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:qatar_teachers/core/localization/translation_keys.dart';
 import 'package:qatar_teachers/core/utils/app_colors.dart';
 import 'package:qatar_teachers/core/widgets/app_snackbar.dart';
 import 'package:qatar_teachers/features/auth/presentation/providers/auth_providers.dart';
@@ -35,7 +38,7 @@ class _VerifyResetOtpScreenState extends ConsumerState<VerifyResetOtpScreen> {
     _focusNode.addListener(() => setState(() {}));
     _startTimer();
     WidgetsBinding.instance.addPostFrameCallback(
-      (_) => _focusNode.requestFocus(),
+          (_) => _focusNode.requestFocus(),
     );
   }
 
@@ -106,7 +109,9 @@ class _VerifyResetOtpScreenState extends ConsumerState<VerifyResetOtpScreen> {
         // TODO: navigate to reset password screen with email + resetToken
         AppSnackBar.success(next.result!.message);
       } else if (next.status == VerifyOtpStatus.failure) {
-        AppSnackBar.error(next.errorMessage ?? 'Invalid or expired code');
+        AppSnackBar.error(
+          next.errorMessage ?? TranslationKeys.verifyOtp.invalidCode.tr(),
+        );
         _clearCode();
       }
     });
@@ -115,9 +120,11 @@ class _VerifyResetOtpScreenState extends ConsumerState<VerifyResetOtpScreen> {
     ref.listen<ForgotPasswordState>(forgotPasswordProvider, (prev, next) {
       if (prev?.status != ForgotPasswordStatus.loading) return;
       if (next.status == ForgotPasswordStatus.success) {
-        AppSnackBar.success('A new code has been sent to your email');
+        AppSnackBar.success(TranslationKeys.verifyOtp.newCodeSent.tr());
       } else if (next.status == ForgotPasswordStatus.failure) {
-        AppSnackBar.error(next.errorMessage ?? 'Failed to resend code');
+        AppSnackBar.error(
+          next.errorMessage ?? TranslationKeys.verifyOtp.resendFailed.tr(),
+        );
       }
     });
 
@@ -157,10 +164,10 @@ class _VerifyResetOtpScreenState extends ConsumerState<VerifyResetOtpScreen> {
                 ),
               ),
               const SizedBox(height: 20),
-              const Text(
-                'Verify Code',
+              Text(
+                TranslationKeys.verifyOtp.title.tr(),
                 textAlign: TextAlign.center,
-                style: TextStyle(
+                style: const TextStyle(
                   fontSize: 24,
                   fontWeight: FontWeight.w700,
                   color: Colors.black87,
@@ -169,7 +176,7 @@ class _VerifyResetOtpScreenState extends ConsumerState<VerifyResetOtpScreen> {
               const SizedBox(height: 8),
               Text.rich(
                 TextSpan(
-                  text: 'Enter the 6-digit code we sent to\n',
+                  text: '${TranslationKeys.verifyOtp.subtitle.tr()}\n',
                   children: [
                     TextSpan(
                       text: widget.email,
@@ -189,7 +196,7 @@ class _VerifyResetOtpScreenState extends ConsumerState<VerifyResetOtpScreen> {
               ),
               const SizedBox(height: 6),
               Text(
-                'The code expires in 5 minutes',
+                TranslationKeys.verifyOtp.expires.tr(),
                 textAlign: TextAlign.center,
                 style: TextStyle(fontSize: 12, color: Colors.grey.shade500),
               ),
@@ -222,9 +229,9 @@ class _VerifyResetOtpScreenState extends ConsumerState<VerifyResetOtpScreen> {
                           color: AppColors.primary,
                         ),
                         const SizedBox(width: 8),
-                        const Text(
-                          'Verification code',
-                          style: TextStyle(
+                        Text(
+                          TranslationKeys.verifyOtp.codeLabel.tr(),
+                          style: const TextStyle(
                             fontSize: 14,
                             fontWeight: FontWeight.w600,
                             color: Colors.black87,
@@ -393,7 +400,7 @@ class _VerifyResetOtpScreenState extends ConsumerState<VerifyResetOtpScreen> {
                         ),
                         const SizedBox(width: 6),
                         Text(
-                          'You can paste the code from your email',
+                          TranslationKeys.verifyOtp.pasteHint.tr(),
                           style: TextStyle(fontSize: 12, color: Colors.grey.shade500),
                         ),
                       ],
@@ -416,10 +423,10 @@ class _VerifyResetOtpScreenState extends ConsumerState<VerifyResetOtpScreen> {
                           ),
                         ),
                         child: isVerifying
-                            ? const Row(
+                            ? Row(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            SizedBox(
+                            const SizedBox(
                               width: 20,
                               height: 20,
                               child: CircularProgressIndicator(
@@ -427,28 +434,28 @@ class _VerifyResetOtpScreenState extends ConsumerState<VerifyResetOtpScreen> {
                                 color: Colors.white,
                               ),
                             ),
-                            SizedBox(width: 12),
+                            const SizedBox(width: 12),
                             Text(
-                              'Verifying...',
-                              style: TextStyle(
+                              TranslationKeys.verifyOtp.verifying.tr(),
+                              style: const TextStyle(
                                 fontSize: 16,
                                 fontWeight: FontWeight.w600,
                               ),
                             ),
                           ],
                         )
-                            : const Row(
+                            : Row(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
                             Text(
-                              'Verify',
-                              style: TextStyle(
+                              TranslationKeys.verifyOtp.verify.tr(),
+                              style: const TextStyle(
                                 fontSize: 16,
                                 fontWeight: FontWeight.w600,
                               ),
                             ),
-                            SizedBox(width: 8),
-                            Icon(Icons.check_circle_outline_rounded, size: 20),
+                            const SizedBox(width: 8),
+                            const Icon(Icons.check_circle_outline_rounded, size: 20),
                           ],
                         ),
                       ),
@@ -463,7 +470,7 @@ class _VerifyResetOtpScreenState extends ConsumerState<VerifyResetOtpScreen> {
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Text(
-                    'Didn\'t get the code?',
+                    TranslationKeys.verifyOtp.didntGetCode.tr(),
                     style: TextStyle(color: Colors.grey.shade600),
                   ),
                   if (isResending)
@@ -479,7 +486,9 @@ class _VerifyResetOtpScreenState extends ConsumerState<VerifyResetOtpScreen> {
                     Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 8),
                       child: Text(
-                        'Resend in $_formattedTime',
+                        TranslationKeys.verifyOtp.resendIn.tr(
+                          namedArgs: {'time': _formattedTime},
+                        ),
                         style: TextStyle(
                           color: Colors.grey.shade500,
                           fontWeight: FontWeight.w600,
@@ -489,9 +498,9 @@ class _VerifyResetOtpScreenState extends ConsumerState<VerifyResetOtpScreen> {
                   else
                     TextButton(
                       onPressed: _resend,
-                      child: const Text(
-                        'Resend',
-                        style: TextStyle(
+                      child: Text(
+                        TranslationKeys.verifyOtp.resend.tr(),
+                        style: const TextStyle(
                           color: AppColors.primary,
                           fontWeight: FontWeight.w600,
                         ),

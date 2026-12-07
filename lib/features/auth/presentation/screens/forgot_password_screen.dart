@@ -1,5 +1,7 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:qatar_teachers/core/localization/translation_keys.dart';
 import 'package:qatar_teachers/core/router/app_routes.dart';
 import 'package:qatar_teachers/core/widgets/app_snackbar.dart';
 import 'package:qatar_teachers/features/auth/presentation/providers/auth_providers.dart';
@@ -25,7 +27,9 @@ class ForgotPasswordScreen extends ConsumerWidget {
       } else if (wasLoading &&
           next.status == ForgotPasswordStatus.success &&
           next.email != null) {
-        AppSnackBar.success(next.message ?? 'Verification code sent');
+        AppSnackBar.success(
+          next.message ?? TranslationKeys.forgotPassword.codeSent.tr(),
+        );
         Navigator.pushNamed(
           context,
           AppRoutes.verifyResetOtp,

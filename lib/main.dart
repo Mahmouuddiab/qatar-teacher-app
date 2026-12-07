@@ -1,3 +1,4 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -11,6 +12,9 @@ import 'firebase_options.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+
+  // Must be called before runApp. Loads the saved language (if any).
+  await EasyLocalization.ensureInitialized();
 
   await Firebase.initializeApp(
     options: DefaultFirebaseOptions.currentPlatform,
@@ -33,9 +37,17 @@ Future<void> main() async {
   // after successful login, when the JWT has already been saved.
 
   runApp(
-    UncontrolledProviderScope(
-      container: container,
-      child: const MyApp(),
+    EasyLocalization(
+      supportedLocales: const [Locale('en'), Locale('ar')],
+      path: 'assets/translations',
+      fallbackLocale: const Locale('en'),
+      // Saves the selected language on the device (default is true).
+      // Do NOT set startLocale here, it would override the saved language.
+      saveLocale: true,
+      child: UncontrolledProviderScope(
+        container: container,
+        child: const MyApp(),
+      ),
     ),
   );
 }
@@ -52,6 +64,11 @@ class MyApp extends StatelessWidget {
       scaffoldMessengerKey: AppSnackBar.messengerKey,
       initialRoute: AppRoutes.splash,
       onGenerateRoute: AppRouter.generateRoute,
+
+      // Localization
+      localizationsDelegates: context.localizationDelegates,
+      supportedLocales: context.supportedLocales,
+      locale: context.locale,
     );
   }
 }

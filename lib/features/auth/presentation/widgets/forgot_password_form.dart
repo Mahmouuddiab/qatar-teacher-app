@@ -1,5 +1,7 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:qatar_teachers/core/localization/translation_keys.dart';
 import 'package:qatar_teachers/core/utils/app_colors.dart';
 import 'package:qatar_teachers/features/auth/presentation/providers/auth_providers.dart';
 import 'package:qatar_teachers/features/auth/presentation/widgets/auth_primary_button.dart';
@@ -53,7 +55,7 @@ class _ForgotPasswordFormState extends ConsumerState<ForgotPasswordForm> {
             ),
             const SizedBox(height: 24),
             AuthPrimaryButton(
-              label: 'Send Code',
+              label: TranslationKeys.forgotPassword.sendCode.tr(),
               isLoading: isLoading,
               onPressed: _submit,
             ),

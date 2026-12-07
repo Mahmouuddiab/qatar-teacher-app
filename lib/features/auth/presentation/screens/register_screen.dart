@@ -1,5 +1,7 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:qatar_teachers/core/localization/translation_keys.dart';
 import 'package:qatar_teachers/core/params/register_params.dart';
 import 'package:qatar_teachers/core/router/app_routes.dart';
 import 'package:qatar_teachers/core/utils/app_colors.dart';
@@ -40,9 +42,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
     if (!_formKey.currentState!.validate()) return;
 
     if (!_agreeToTerms) {
-      AppSnackBar.warning(
-        'Please agree to the Terms & Conditions and Privacy Policy',
-      );
+      AppSnackBar.warning(TranslationKeys.register.agreeWarning.tr());
       return;
     }
 
@@ -54,6 +54,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
         email: _emailController.text.trim(),
         phone: '+974${_phoneController.text.trim()}',
         password: _passwordController.text,
+        // API values: must NOT be translated
         role: _student ? 'Student' : 'Teacher',
       ),
     );
@@ -61,7 +62,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
     if (!mounted) return;
 
     if (success) {
-      AppSnackBar.success('Account created successfully');
+      AppSnackBar.success(TranslationKeys.register.accountCreated.tr());
       Navigator.pushReplacement(
         context,
         MaterialPageRoute(builder: (context) => const LoginScreen()),
@@ -94,18 +95,18 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
-                  'Create New Account',
-                  style: TextStyle(
+                Text(
+                  TranslationKeys.register.title.tr(),
+                  style: const TextStyle(
                     fontSize: 26,
                     fontWeight: FontWeight.bold,
                     color: AppColors.textPrimary,
                   ),
                 ),
                 const SizedBox(height: 8),
-                const Text(
-                  'Create your account and start finding the right teacher.',
-                  style: TextStyle(
+                Text(
+                  TranslationKeys.register.subtitle.tr(),
+                  style: const TextStyle(
                     fontSize: 15,
                     color: AppColors.textSecondary,
                   ),
@@ -137,16 +138,16 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                               borderRadius: BorderRadius.circular(12),
                               boxShadow: _student
                                   ? [
-                                      BoxShadow(
-                                        color: Colors.black.withOpacity(0.05),
-                                        blurRadius: 4,
-                                        offset: const Offset(0, 2),
-                                      ),
-                                    ]
+                                BoxShadow(
+                                  color: Colors.black.withOpacity(0.05),
+                                  blurRadius: 4,
+                                  offset: const Offset(0, 2),
+                                ),
+                              ]
                                   : [],
                             ),
                             child: Text(
-                              'Student',
+                              TranslationKeys.register.student.tr(),
                               style: TextStyle(
                                 fontWeight: FontWeight.bold,
                                 color: _student
@@ -171,16 +172,16 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                               borderRadius: BorderRadius.circular(12),
                               boxShadow: !_student
                                   ? [
-                                      BoxShadow(
-                                        color: Colors.black.withOpacity(0.05),
-                                        blurRadius: 4,
-                                        offset: const Offset(0, 2),
-                                      ),
-                                    ]
+                                BoxShadow(
+                                  color: Colors.black.withOpacity(0.05),
+                                  blurRadius: 4,
+                                  offset: const Offset(0, 2),
+                                ),
+                              ]
                                   : [],
                             ),
                             child: Text(
-                              'Teacher',
+                              TranslationKeys.register.teacher.tr(),
                               style: TextStyle(
                                 fontWeight: FontWeight.bold,
                                 color: !_student
@@ -197,9 +198,9 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                 const SizedBox(height: 24),
 
                 // Full Name Field
-                const Text(
-                  'Full Name',
-                  style: TextStyle(
+                Text(
+                  TranslationKeys.register.fullName.tr(),
+                  style: const TextStyle(
                     fontWeight: FontWeight.w600,
                     color: AppColors.textPrimary,
                   ),
@@ -210,10 +211,10 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                   enabled: !isLoading,
                   validator: (val) => AppValidator.name(
                     val,
-                    requiredMsg: 'Please enter your full name',
+                    requiredMsg: TranslationKeys.register.valNameRequired.tr(),
                   ),
                   decoration: InputDecoration(
-                    hintText: 'Enter your name',
+                    hintText: TranslationKeys.register.fullNameHint.tr(),
                     hintStyle: const TextStyle(color: AppColors.textSecondary),
                     filled: true,
                     fillColor: AppColors.surface,
@@ -238,9 +239,9 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                 const SizedBox(height: 20),
 
                 // Email Field
-                const Text(
-                  'Email',
-                  style: TextStyle(
+                Text(
+                  TranslationKeys.register.email.tr(),
+                  style: const TextStyle(
                     fontWeight: FontWeight.w600,
                     color: AppColors.textPrimary,
                   ),
@@ -252,10 +253,10 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                   keyboardType: TextInputType.emailAddress,
                   validator: (val) => AppValidator.email(
                     val,
-                    requiredMsg: 'Please enter your email',
+                    requiredMsg: TranslationKeys.register.valEmailRequired.tr(),
                   ),
                   decoration: InputDecoration(
-                    hintText: 'Enter your email',
+                    hintText: TranslationKeys.register.emailHint.tr(),
                     hintStyle: const TextStyle(color: AppColors.textSecondary),
                     prefixIcon: const Icon(
                       Icons.email_outlined,
@@ -285,9 +286,9 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                 const SizedBox(height: 20),
 
                 // Phone Number Field with +974 Prefix
-                const Text(
-                  'Phone Number',
-                  style: TextStyle(
+                Text(
+                  TranslationKeys.register.phone.tr(),
+                  style: const TextStyle(
                     fontWeight: FontWeight.w600,
                     color: AppColors.textPrimary,
                   ),
@@ -299,7 +300,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                   keyboardType: TextInputType.phone,
                   validator: (val) => AppValidator.phone(
                     val,
-                    requiredMsg: 'Please enter your phone number',
+                    requiredMsg: TranslationKeys.register.valPhoneRequired.tr(),
                   ),
                   decoration: InputDecoration(
                     hintText: 'XXXX XXXX',
@@ -342,9 +343,9 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                 const SizedBox(height: 20),
 
                 // Password Field
-                const Text(
-                  'Password',
-                  style: TextStyle(
+                Text(
+                  TranslationKeys.register.password.tr(),
+                  style: const TextStyle(
                     fontWeight: FontWeight.w600,
                     color: AppColors.textPrimary,
                   ),
@@ -356,10 +357,11 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                   obscureText: _obscurePassword,
                   validator: (val) => AppValidator.password(
                     val,
-                    requiredMsg: 'Please enter your password',
+                    requiredMsg:
+                    TranslationKeys.register.valPasswordRequired.tr(),
                   ),
                   decoration: InputDecoration(
-                    hintText: 'At least 8 characters',
+                    hintText: TranslationKeys.register.passwordHint.tr(),
                     hintStyle: const TextStyle(color: AppColors.textSecondary),
                     suffixIcon: IconButton(
                       icon: Icon(
@@ -408,16 +410,16 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                         onChanged: isLoading
                             ? null
                             : (val) =>
-                                  setState(() => _agreeToTerms = val ?? false),
+                            setState(() => _agreeToTerms = val ?? false),
                       ),
                     ),
                     const SizedBox(width: 8),
                     Expanded(
                       child: Wrap(
                         children: [
-                          const Text(
-                            'I agree to the ',
-                            style: TextStyle(
+                          Text(
+                            TranslationKeys.register.agreePrefix.tr(),
+                            style: const TextStyle(
                               color: AppColors.textSecondary,
                               fontSize: 13,
                             ),
@@ -426,18 +428,18 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                             onTap: () {
                               // View Terms & Conditions
                             },
-                            child: const Text(
-                              'Terms & Conditions',
-                              style: TextStyle(
+                            child: Text(
+                              TranslationKeys.register.terms.tr(),
+                              style: const TextStyle(
                                 color: AppColors.primary,
                                 fontWeight: FontWeight.bold,
                                 fontSize: 13,
                               ),
                             ),
                           ),
-                          const Text(
-                            ' and ',
-                            style: TextStyle(
+                          Text(
+                            TranslationKeys.register.and.tr(),
+                            style: const TextStyle(
                               color: AppColors.textSecondary,
                               fontSize: 13,
                             ),
@@ -446,9 +448,9 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                             onTap: () {
                               // View Privacy Policy
                             },
-                            child: const Text(
-                              'Privacy Policy',
-                              style: TextStyle(
+                            child: Text(
+                              TranslationKeys.register.privacy.tr(),
+                              style: const TextStyle(
                                 color: AppColors.primary,
                                 fontWeight: FontWeight.bold,
                                 fontSize: 13,
@@ -480,21 +482,21 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                     ),
                     child: isLoading
                         ? const SizedBox(
-                            height: 22,
-                            width: 22,
-                            child: CircularProgressIndicator(
-                              strokeWidth: 2.5,
-                              color: Colors.white,
-                            ),
-                          )
-                        : const Text(
-                            'Create Account',
-                            style: TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.bold,
-                              color: Colors.white,
-                            ),
-                          ),
+                      height: 22,
+                      width: 22,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2.5,
+                        color: Colors.white,
+                      ),
+                    )
+                        : Text(
+                      TranslationKeys.register.createAccount.tr(),
+                      style: const TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.white,
+                      ),
+                    ),
                   ),
                 ),
                 const SizedBox(height: 24),
@@ -505,9 +507,9 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                     mainAxisAlignment: MainAxisAlignment.center,
                     spacing: 4,
                     children: [
-                      const Text(
-                        'Already have an account? ',
-                        style: TextStyle(
+                      Text(
+                        TranslationKeys.register.haveAccount.tr(),
+                        style: const TextStyle(
                           color: AppColors.textSecondary,
                           fontSize: 14,
                         ),
@@ -516,14 +518,14 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                         onTap: isLoading
                             ? null
                             : () {
-                                Navigator.pushReplacementNamed(
-                                  context,
-                                  AppRoutes.login,
-                                );
-                              },
-                        child: const Text(
-                          'Log In',
-                          style: TextStyle(
+                          Navigator.pushReplacementNamed(
+                            context,
+                            AppRoutes.login,
+                          );
+                        },
+                        child: Text(
+                          TranslationKeys.register.logIn.tr(),
+                          style: const TextStyle(
                             color: AppColors.primary,
                             fontWeight: FontWeight.bold,
                             fontSize: 14,

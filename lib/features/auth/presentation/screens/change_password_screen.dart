@@ -1,5 +1,7 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:qatar_teachers/core/localization/translation_keys.dart';
 import 'package:qatar_teachers/core/params/change_password_params.dart';
 import 'package:qatar_teachers/core/utils/app_colors.dart';
 import '../providers/auth_providers.dart';
@@ -38,18 +40,18 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
     ref
         .read(changePasswordProvider.notifier)
         .changePassword(
-          ChangePasswordParams(
-            currentPassword: _current.text,
-            newPassword: _new.text,
-          ),
-        );
+      ChangePasswordParams(
+        currentPassword: _current.text,
+        newPassword: _new.text,
+      ),
+    );
   }
 
   InputDecoration _decoration(
-    String label, {
-    required bool hidden,
-    required VoidCallback onToggle,
-  }) => InputDecoration(
+      String label, {
+        required bool hidden,
+        required VoidCallback onToggle,
+      }) => InputDecoration(
     labelText: label,
     filled: true,
     fillColor: AppColors.surface,
@@ -81,13 +83,17 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
     ref.listen<ChangePasswordState>(changePasswordProvider, (prev, next) {
       if (next.status == ChangePasswordStatus.success) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Password changed successfully')),
+          SnackBar(
+            content: Text(TranslationKeys.changePassword.success.tr()),
+          ),
         );
         Navigator.pop(context);
       } else if (next.status == ChangePasswordStatus.failure) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(next.errorMessage ?? 'Failed to change password'),
+            content: Text(
+              next.errorMessage ?? TranslationKeys.changePassword.failed.tr(),
+            ),
           ),
         );
       }
@@ -101,9 +107,9 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
         scrolledUnderElevation: 0,
         centerTitle: true,
         iconTheme: const IconThemeData(color: AppColors.textPrimary),
-        title: const Text(
-          'Change Password',
-          style: TextStyle(
+        title: Text(
+          TranslationKeys.changePassword.title.tr(),
+          style: const TextStyle(
             color: AppColors.textPrimary,
             fontSize: 18,
             fontWeight: FontWeight.w700,
@@ -119,28 +125,34 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
               controller: _current,
               obscureText: _hideCurrent,
               decoration: _decoration(
-                'Current password',
+                TranslationKeys.changePassword.currentPassword.tr(),
                 hidden: _hideCurrent,
                 onToggle: () => setState(() => _hideCurrent = !_hideCurrent),
               ),
-              validator: (v) => (v == null || v.isEmpty) ? 'Required' : null,
+              validator: (v) => (v == null || v.isEmpty)
+                  ? TranslationKeys.changePassword.required.tr()
+                  : null,
             ),
             const SizedBox(height: 12),
             TextFormField(
               controller: _new,
               obscureText: _hideNew,
               decoration: _decoration(
-                'New password',
+                TranslationKeys.changePassword.newPassword.tr(),
                 hidden: _hideNew,
                 onToggle: () => setState(() => _hideNew = !_hideNew),
               ),
               validator: (v) {
-                if (v == null || v.isEmpty) return 'Required';
+                if (v == null || v.isEmpty) {
+                  return TranslationKeys.changePassword.required.tr();
+                }
                 if (v.length < _minPasswordLength) {
-                  return 'Password must be at least $_minPasswordLength characters';
+                  return TranslationKeys.changePassword.minLength.tr(
+                    namedArgs: {'count': _minPasswordLength.toString()},
+                  );
                 }
                 if (v == _current.text) {
-                  return 'Must be different from the current password';
+                  return TranslationKeys.changePassword.mustDiffer.tr();
                 }
                 return null;
               },
@@ -150,12 +162,13 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
               controller: _confirm,
               obscureText: _hideConfirm,
               decoration: _decoration(
-                'Confirm new password',
+                TranslationKeys.changePassword.confirmPassword.tr(),
                 hidden: _hideConfirm,
                 onToggle: () => setState(() => _hideConfirm = !_hideConfirm),
               ),
-              validator: (v) =>
-                  v != _new.text ? 'Passwords do not match' : null,
+              validator: (v) => v != _new.text
+                  ? TranslationKeys.changePassword.noMatch.tr()
+                  : null,
             ),
             const SizedBox(height: 24),
             SizedBox(
@@ -171,14 +184,14 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
                 ),
                 child: state.isLoading
                     ? const SizedBox(
-                        height: 22,
-                        width: 22,
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2,
-                          color: Colors.white,
-                        ),
-                      )
-                    : const Text('Update Password'),
+                  height: 22,
+                  width: 22,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2,
+                    color: Colors.white,
+                  ),
+                )
+                    : Text(TranslationKeys.changePassword.update.tr()),
               ),
             ),
           ],

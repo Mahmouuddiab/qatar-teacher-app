@@ -1,4 +1,6 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:qatar_teachers/core/localization/translation_keys.dart';
 import 'package:qatar_teachers/core/utils/app_colors.dart';
 
 class ForgotPasswordHeader extends StatelessWidget {
@@ -22,9 +24,9 @@ class ForgotPasswordHeader extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 20),
-        const Text(
-          'Forgot Password?',
-          style: TextStyle(
+        Text(
+          TranslationKeys.forgotPassword.title.tr(),
+          style: const TextStyle(
             fontSize: 24,
             fontWeight: FontWeight.w700,
             color: Colors.black87,
@@ -32,7 +34,7 @@ class ForgotPasswordHeader extends StatelessWidget {
         ),
         const SizedBox(height: 8),
         Text(
-          'Enter the email linked to your account and we\'ll send you a verification code to reset your password.',
+          TranslationKeys.forgotPassword.subtitle.tr(),
           textAlign: TextAlign.center,
           style: TextStyle(
             fontSize: 14,

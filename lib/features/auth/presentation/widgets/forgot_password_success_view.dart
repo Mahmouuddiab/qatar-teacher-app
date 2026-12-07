@@ -1,5 +1,7 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:qatar_teachers/core/localization/translation_keys.dart';
 import 'package:qatar_teachers/core/router/app_routes.dart';
 import 'package:qatar_teachers/core/utils/app_colors.dart';
 import 'package:qatar_teachers/features/auth/presentation/providers/auth_providers.dart';
@@ -19,10 +21,10 @@ class ForgotPasswordSuccessView extends ConsumerWidget {
         const SizedBox(height: 24),
         const _SuccessIcon(),
         const SizedBox(height: 20),
-        const Text(
-          'Check your email',
+        Text(
+          TranslationKeys.forgotPassword.checkEmail.tr(),
           textAlign: TextAlign.center,
-          style: TextStyle(
+          style: const TextStyle(
             fontSize: 24,
             fontWeight: FontWeight.w700,
             color: Colors.black87,
@@ -30,7 +32,7 @@ class ForgotPasswordSuccessView extends ConsumerWidget {
         ),
         const SizedBox(height: 8),
         Text(
-          state.message ?? 'A verification code has been sent.',
+          state.message ?? TranslationKeys.forgotPassword.codeSentDefault.tr(),
           textAlign: TextAlign.center,
           style: TextStyle(
             fontSize: 14,
@@ -47,14 +49,18 @@ class ForgotPasswordSuccessView extends ConsumerWidget {
         ),
         const SizedBox(height: 28),
         AuthPrimaryButton(
-          label: 'Enter Code',
+          label: TranslationKeys.forgotPassword.enterCode.tr(),
           onPressed: () {
             // TODO: enable when the verify screen is ready:
             // Navigator.pushNamed(context, AppRoutes.verifyResetCode, arguments: email);
             ScaffoldMessenger.of(context)
               ..hideCurrentSnackBar()
               ..showSnackBar(
-                const SnackBar(content: Text('Verify screen coming soon')),
+                SnackBar(
+                  content: Text(
+                    TranslationKeys.forgotPassword.verifyComingSoon.tr(),
+                  ),
+                ),
               );
           },
         ),
@@ -71,7 +77,7 @@ class ForgotPasswordSuccessView extends ConsumerWidget {
                 (_) => false,
           ),
           child: Text(
-            'Back to Login',
+            TranslationKeys.forgotPassword.backToLogin.tr(),
             style: TextStyle(color: Colors.grey.shade700),
           ),
         ),
@@ -112,7 +118,8 @@ class _EmailCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.fromLTRB(16, 6, 6, 6),
+      // Directional padding: flips automatically in Arabic (RTL)
+      padding: const EdgeInsetsDirectional.fromSTEB(16, 6, 6, 6),
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(16),
@@ -134,9 +141,9 @@ class _EmailCard extends StatelessWidget {
           ),
           TextButton(
             onPressed: onChange,
-            child: const Text(
-              'Change',
-              style: TextStyle(
+            child: Text(
+              TranslationKeys.forgotPassword.change.tr(),
+              style: const TextStyle(
                 color: AppColors.primary,
                 fontWeight: FontWeight.w600,
               ),
@@ -160,7 +167,7 @@ class _ResendRow extends StatelessWidget {
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
         Text(
-          'Didn\'t get the code?',
+          TranslationKeys.forgotPassword.didntGetCode.tr(),
           style: TextStyle(color: Colors.grey.shade600),
         ),
         TextButton(
@@ -171,9 +178,9 @@ class _ResendRow extends StatelessWidget {
             height: 16,
             child: CircularProgressIndicator(strokeWidth: 2),
           )
-              : const Text(
-            'Resend',
-            style: TextStyle(
+              : Text(
+            TranslationKeys.forgotPassword.resend.tr(),
+            style: const TextStyle(
               color: AppColors.primary,
               fontWeight: FontWeight.w600,
             ),
